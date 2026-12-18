@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ayushman Clinic" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Ayushman Surgical & Panchkarma Center</title>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #d97706;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: linear-gradient(135deg, #14532d 0%, #064e3b 100%);
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    header h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+    header p { margin: 3px 0 0; font-size: 11px; color: #fde68a; }
+    .badge-offline {
+      display: inline-block; background: rgba(255,255,255,0.16); color: #a7f3d0;
+      font-size: 10px; padding: 2px 7px; border-radius: 99px; float: right; margin-top: 2px;
+    }
+    .container { padding: 12px; max-width: 720px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary); border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #fff; border-radius: 10px; padding: 10px 8px; text-align: center; border: 1px solid #e5e7eb; }
+    .stat-box strong { display: block; font-size: 18px; color: var(--primary); }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; color: #374151; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 11px; border: none; border-radius: 9px; font-size: 14px;
+      font-weight: 600; cursor: pointer; margin-top: 10px; transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-top: 0; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      padding: 6px 10px; border-radius: 99px; border: 1px solid var(--border);
+      font-size: 12px; background: #f9fafb; cursor: pointer; user-select: none;
+    }
+    .chip.selected { background: #dcfce7; border-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .patient-item {
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #fafafa;
+    }
+    .patient-item h3 { margin: 0; font-size: 14px; color: #111827; }
+    .patient-meta { font-size: 12px; color: var(--muted); margin: 3px 0; }
+    .tag {
+      display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px;
+      background: #fef3c7; color: #92400e; font-weight: 600; margin-right: 4px;
+    }
+    .tag-green { background: #d1fae5; color: #065f46; }
+    .med-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f0fdf4; border: 1px solid #bbf7d0; padding: 7px 10px; border-radius: 8px; margin-top: 6px; font-size: 13px;
+    }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
+      border-top: 1px solid #d1d5db; display: grid; grid-template-columns: repeat(5, 1fr);
+      z-index: 60; padding: 4px 0;
+    }
+    nav.bottom-nav button {
+      background: none; border: none; padding: 6px 2px; font-size: 10px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    nav.bottom-nav button.active { color: var(--primary); font-weight: 700; }
+    nav.bottom-nav button span.ico { font-size: 17px; }
+    .rx-preview {
+      border: 1.5px solid #14532d; border-radius: 8px; padding: 14px; background: #fff; font-size: 13px;
+    }
+    .rx-header { text-align: center; border-bottom: 2px solid #14532d; padding-bottom: 8px; margin-bottom: 10px; }
+    .rx-header h3 { margin: 0; color: #14532d; font-size: 16px; }
+    .rx-header p { margin: 2px 0; font-size: 11px; color: #374151; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, nav.bottom-nav, .no-print { display: none !important; }
+      .section { display: none !important; }
+      #sec-rx { display: block !important; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .rx-preview { border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge-offline">● Offline Ready</span>
+  <h1>Ayushman Surgical & Panchkarma Center</h1>
+  <p>Dr. Ravi Bhushan Parvat (BAMS, MS Ayurveda) • NH 27, Gopalganj</p>
+</header>
+
+<div class="container">
+  <!-- Stats Bar -->
+  <div class="stats-grid no-print">
+    <div class="stat-box"><strong id="stat-patients">0</strong><span>Total OPD</span></div>
+    <div class="stat-box"><strong id="stat-therapy">0</strong><span>Panchkarma/Shalya</span></div>
+    <div class="stat-box"><strong id="stat-revenue">₹0</strong><span>Total Collection</span></div>
+  </div>
+
+  <!-- TAB 1: OPD & REGISTRATION -->
+  <div id="sec-opd" class="section active">
+    <div class="card">
+      <h2>1. New OPD / Patient Registration</h2>
+      <div class="row">
+        <div>
+          <label>Patient Name *</label>
+          <input type="text" id="p-name" placeholder="Rogi ka naam" />
+        </div>
+        <div>
+          <label>Mobile Number *</label>
+          <input type="tel" id="p-phone" placeholder="10-digit mobile" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Age / Gender</label>
+          <input type="text" id="p-age" placeholder="e.g. 38 / M" />
+        </div>
+        <div>
+          <label>Visit Date</label>
+          <input type="date" id="p-date" />
+        </div>
+      </div>
+      <label>Address (Gram / Mohalla)</label>
+      <input type="text" id="p-addr" placeholder="e.g. Gopalganj / Mirganj" />
+      <label>Chief Complaints (Vedana / Lakshana) *</label>
+      <textarea id="p-complaint" rows="2" placeholder="e.g. Arsha (Bleeding piles), Katishoola, Amlapitta..."></textarea>
+      <div class="row">
+        <div>
+          <label>Consultation Fee (₹)</label>
+          <input type="number" id="p-fee" value="300" />
+        </div>
+        <div>
+          <label>Next Follow-up Date</label>
+          <input type="date" id="p-followup" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="savePatient()">+ Save OPD Patient</button>
+    </div>
+
+    <div class="card">
+      <h2>Recent OPD Patients</h2>
+      <input type="text" id="search-box" placeholder="Search by name, ID or phone..." onkeyup="renderPatients()" style="margin-bottom:8px;" />
+      <div id="patient-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PRAKRITI & ROGI PARIKSHA -->
+  <div id="sec-prakriti" class="section">
+    <div class="card">
+      <h2>2. Prakriti & Ashtavidha Pariksha</h2>
+      <label>Select Patient</label>
+      <select id="pk-patient"></select>
+
+      <label>Deha Prakriti (Dosha Dominance)</label>
+      <div class="chip-group" id="chips-prakriti">
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Vata</div>
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Pitta</div>
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Kapha</div>
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Vata-Pitta</div>
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Pitta-Kapha</div>
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Vata-Kapha</div>
+        <div class="chip" onclick="toggleChip(this, 'pk-val')">Sama Prakriti</div>
+      </div>
+      <input type="hidden" id="pk-val" />
+
+      <div class="row">
+        <div>
+          <label>Agni Pariksha</label>
+          <select id="pk-agni">
+            <option value="Samagni">Samagni (Balanced)</option>
+            <option value="Mandagni">Mandagni (Low/Weak)</option>
+            <option value="Tikshnagni">Tikshnagni (Sharp/High)</option>
+            <option value="Vishamagni">Vishamagni (Irregular)</option>
+          </select>
+        </div>
+        <div>
+          <label>Koshtha</label>
+          <select id="pk-koshtha">
+            <option value="Madhyama">Madhyama Koshtha</option>
+            <option value="Mridu">Mridu Koshtha</option>
+            <option value="Krura">Krura Koshtha</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Nadi, Jihva, Mala & Mutra Notes</label>
+      <textarea id="pk-notes" rows="3" placeholder="e.g. Jihva Saama, Malabaddhata, Nadi Vata-Pittaja..."></textarea>
+
+      <button class="btn btn-primary" onclick="savePrakriti()">Save Clinical Assessment</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: PANCHKARMA & SHALYA -->
+  <div id="sec-therapy" class="section">
+    <div class="card">
+      <h2>3. Panchkarma & Kshar Sutra / Shalya</h2>
+      <label>Select Patient</label>
+      <select id="th-patient"></select>
+
+      <label>Procedure Category</label>
+      <select id="th-type">
+        <option value="Kshar Sutra Ligation (Arsha/Bhagandara)">Kshar Sutra Ligation (Arsha / Bhagandara / Nadivrana)</option>
+        <option value="Kshar Karma / Agnikarma">Kshar Karma / Agnikarma</option>
+        <option value="Basti Karma (Matra / Yoga / Kala Basti)">Basti Karma (Matra / Yoga / Kala Basti)</option>
+        <option value="Virechana Karma">Virechana Karma</option>
+        <option value="Nasya Karma">Nasya Karma</option>
+        <option value="Raktamokshana (Jalaukavacharana)">Raktamokshana (Jalaukavacharana / Siravedha)</option>
+        <option value="Abhyanga & Swedana / Kati Basti">Abhyanga & Swedana / Kati Basti</option>
+        <option value="Shirodhara">Shirodhara</option>
+        <option value="General Surgery / Dressing">General Surgery / Post-Op Dressing</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>Sitting / Thread Change No.</label>
+          <input type="text" id="th-sitting" placeholder="e.g. 1st Sitting / Day 3" />
+        </div>
+        <div>
+          <label>Procedure Charge (₹)</label>
+          <input type="number" id="th-fee" value="500" />
+        </div>
+      </div>
+
+      <label>Next Sitting / Thread Change Date</label>
+      <input type="date" id="th-next" />
+
+      <label>Operative / Therapy Notes</label>
+      <textarea id="th-notes" rows="2" placeholder="e.g. Primary threading done, Sitz bath with Panchavalkala Kwath advised"></textarea>
+
+      <button class="btn btn-accent" onclick="saveTherapy()">+ Record Procedure / Sitting</button>
+    </div>
+
+    <div class="card">
+      <h2>Active Panchkarma & Shalya Schedule</h2>
+      <div id="therapy-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: E-PRESCRIPTION (Rx) -->
+  <div id="sec-rx" class="section">
+    <div class="card no-print">
+      <h2>4. Ayurvedic E-Prescription (Rx)</h2>
+      <label>Select Patient</label>
+      <select id="rx-patient" onchange="updateRxPreview()"></select>
+
+      <label>Quick-Add Classical Aushadhi</label>
+      <div class="row">
+        <select id="rx-quick-med">
+          <option value="">-- Choose Formulation --</option>
+          <option value="Triphala Churna - 5g HS with lukewarm water">Triphala Churna (5g HS)</option>
+          <option value="Avipattikar Churna - 3g BD before meals">Avipattikar Churna (3g BD)</option>
+          <option value="Triphala Guggulu - 2 Tab BD after meals">Triphala Guggulu (2 Tab BD)</option>
+          <option value="Kanchanar Guggulu - 2 Tab BD after meals">Kanchanar Guggulu (2 Tab BD)</option>
+          <option value="Arshoghni Vati - 2 Tab BD with Takra">Arshoghni Vati (2 Tab BD)</option>
+          <option value="Gandhak Rasayana - 2 Tab BD">Gandhak Rasayana (2 Tab BD)</option>
+          <option value="Punarnavadi Mandoor - 2 Tab BD">Punarnavadi Mandoor (2 Tab BD)</option>
+          <option value="Abhayarishta - 15ml BD with equal water PC">Abhayarishta (15ml BD)</option>
+          <option value="Dashamularishta - 15ml BD with equal water PC">Dashamularishta (15ml BD)</option>
+          <option value="Jatyadi Taila - Local application BD after sitz bath">Jatyadi Taila (Local BD)</option>
+          <option value="Panchavalkala Kwath - For Avagaha Sweda (Sitz Bath) BD">Panchavalkala Kwath (Sitz Bath)</option>
+        </select>
+        <button class="btn btn-outline" style="margin-top:0;" onclick="addQuickMed()">+ Add Medicine</button>
+      </div>
+
+      <label>Or Type Custom Aushadhi & Anupana</label>
+      <div class="row">
+        <input type="text" id="rx-custom-med" placeholder="Medicine name, dose & anupana" />
+        <button class="btn btn-outline" style="margin-top:0;" onclick="addCustomMed()">+ Add Custom</button>
+      </div>
+
+      <div id="rx-med-items"></div>
+
+      <label>Pathya - Apathya (Diet & Lifestyle Advice)</label>
+      <textarea id="rx-diet" rows="2">Laghu Supachya Ahara, Ushnodaka (lukewarm water), Takra (buttermilk). Avoid spicy, fried, junk food & prolonged sitting.</textarea>
+    </div>
+
+    <div class="card">
+      <div class="rx-preview" id="rx-print-area">
+        <div class="rx-header">
+          <h3>AYUSHMAN SURGICAL & PANCHKARMA CENTER</h3>
+          <p><strong>Dr. Ravi Bhushan Parvat</strong> | B.A.M.S., M.S. (Ayurveda) • Reg. No: HSAY010476 / 2653</p>
+          <p>Ramjanki Nivas, NH 27, Gopalganj, Bihar • Mob: 7654325618</p>
+        </div>
+        <div id="rx-patient-info" style="margin-bottom:8px; border-bottom:1px dashed #9ca3af; padding-bottom:6px;">
+          Select a patient above to generate prescription.
+        </div>
+        <div><strong>℞ (Chikitsa / Aushadhi):</strong></div>
+        <ol id="rx-print-meds" style="margin:6px 0; padding-left:20px;"></ol>
+        <div style="margin-top:8px;"><strong>Pathya - Apathya:</strong> <span id="rx-print-diet"></span></div>
+        <div style="margin-top:18px; text-align:right; font-size:12px;">
+          <strong>Dr. Ravi Bhushan Parvat</strong><br/>Consultant Ayurvedic Surgeon
+        </div>
+      </div>
+
+      <div class="row no-print">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF Rx</button>
+        <button class="btn btn-whatsapp" onclick="sendWhatsAppRx()">📲 Send on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: BACKUP & APK TOOLS -->
+  <div id="sec-backup" class="section">
+    <div class="card">
+      <h2>5. Data Backup & Reports</h2>
+      <p style="font-size:13px; color:var(--muted);">Saara patient data aapke phone mein offline safe rehta hai. Excel report ya backup ke liye neeche diye buttons use karein:</p>
+      <button class="btn btn-primary" onclick="exportCSV()">📊 Export OPD Data to Excel (CSV)</button>
+      <button class="btn btn-outline" onclick="exportJSON()">💾 Download Full Backup (JSON)</button>
+      <button class="btn btn-danger" onclick="clearAllData()">🗑️ Reset / Clear All Data</button>
+    </div>
+
+    <div class="card">
+      <h2>APK Installation Guide</h2>
+      <p style="font-size:13px; line-height:1.5; margin:0;">
+        <strong>Option 1 (Direct Chrome Install - 5 Sec):</strong> Is file ko Android Chrome mein kholein -> upar <strong>3 dots (⋮)</strong> par tap karein -> <strong>"Add to Home screen" / "Install app"</strong> par click karein. Yeh bina kisi converter ke seedha App icon ke saath install ho jayega.<br/><br/>
+        <strong>Option 2 (.APK File):</strong> Di gayi <code>Ayushman_Clinic_APK_Ready.zip</code> file ko <strong>WebIntoApp.com</strong> par upload karke <strong>Make App</strong> dabayein—30 second mein installable <code>.apk</code> download ho jayegi.
+      </p>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav no-print">
+  <button class="active" onclick="switchTab('opd', this)"><span class="ico">🏥</span>OPD</button>
+  <button onclick="switchTab('prakriti', this)"><span class="ico">🌿</span>Prakriti</button>
+  <button onclick="switchTab('therapy', this)"><span class="ico">🧵</span>Panchkarma</button>
+  <button onclick="switchTab('rx', this)"><span class="ico">📋</span>Rx Print</button>
+  <button onclick="switchTab('backup', this)"><span class="ico">💾</span>Backup</button>
+</nav>
+
+<script>
+  const STORAGE_KEY = 'ayushman_clinic_v1';
+  let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    patients: [
+      {
+        id: 'AYU-1001',
+        name: 'Ramesh Kumar',
+        phone: '9876543210',
+        age: '42 / M',
+        date: new Date().toISOString().slice(0,10),
+        addr: 'Gopalganj',
+        complaint: 'Arsha (2nd Degree Internal Piles) & Malabaddhata',
+        fee: 300,
+        followup: '',
+        prakriti: 'Vata-Pitta',
+        agni: 'Mandagni',
+        koshtha: 'Krura',
+        pkNotes: 'Jihva Saama, Katishoola'
+      }
+    ],
+    therapies: [
+      {
+        patientId: 'AYU-1001',
+        patientName: 'Ramesh Kumar',
+        phone: '9876543210',
+        type: 'Kshar Sutra Ligation (Arsha/Bhagandara)',
+        sitting: '1st Sitting',
+        fee: 1500,
+        nextDate: new Date(Date.now() + 7*86400000).toISOString().slice(0,10),
+        notes: 'Apamarga Kshar Sutra applied, Panchavalkala sitz bath advised'
+      }
+    ]
+  };
+  let currentMeds = [
+    'Triphala Guggulu - 2 Tab BD after meals',
+    'Abhayarishta - 15ml BD with equal water PC',
+    'Jatyadi Taila - Local application BD after sitz bath'
+  ];
+
+  function saveDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    refreshAll();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (tab === 'rx') updateRxPreview();
+  }
+
+  function toggleChip(el, hiddenId) {
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById(hiddenId).value = el.innerText;
+  }
+
+  function savePatient() {
+    const name = document.getElementById('p-name').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+    const complaint = document.getElementById('p-complaint').value.trim();
+    if (!name || !phone) { alert('Kripya Patient Name aur Mobile Number dalein.'); return; }
+    const newId = 'AYU-' + (1001 + db.patients.length);
+    db.patients.unshift({
+      id: newId,
+      name,
+      phone,
+      age: document.getElementById('p-age').value.trim() || '-',
+      date: document.getElementById('p-date').value || new Date().toISOString().slice(0,10),
+      addr: document.getElementById('p-addr').value.trim() || '-',
+      complaint: complaint || 'General Consultation',
+      fee: Number(document.getElementById('p-fee').value) || 0,
+      followup: document.getElementById('p-followup').value || '',
+      prakriti: '', agni: 'Samagni', koshtha: 'Madhyama', pkNotes: ''
+    });
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-phone').value = '';
+    document.getElementById('p-age').value = '';
+    document.getElementById('p-addr').value = '';
+    document.getElementById('p-complaint').value = '';
+    saveDB();
+    alert('Patient Registered! ID: ' + newId);
+  }
+
+  function savePrakriti() {
+    const pid = document.getElementById('pk-patient').value;
+    const p = db.patients.find(x => x.id === pid);
+    if (!p) return;
+    p.prakriti = document.getElementById('pk-val').value || p.prakriti;
+    p.agni = document.getElementById('pk-agni').value;
+    p.koshtha = document.getElementById('pk-koshtha').value;
+    p.pkNotes = document.getElementById('pk-notes').value;
+    saveDB();
+    alert('Prakriti & Pariksha saved for ' + p.name);
+  }
+
+  function saveTherapy() {
+    const pid = document.getElementById('th-patient').value;
+    const p = db.patients.find(x => x.id === pid);
+    if (!p) return;
+    db.therapies.unshift({
+      patientId: p.id,
+      patientName: p.name,
+      phone: p.phone,
+      type: document.getElementById('th-type').value,
+      sitting: document.getElementById('th-sitting').value || 'Sitting 1',
+      fee: Number(document.getElementById('th-fee').value) || 0,
+      nextDate: document.getElementById('th-next').value || '',
+      notes: document.getElementById('th-notes').value
+    });
+    document.getElementById('th-sitting').value = '';
+    document.getElementById('th-notes').value = '';
+    saveDB();
+    alert('Procedure recorded for ' + p.name);
+  }
+
+  function addQuickMed() {
+    const val = document.getElementById('rx-quick-med').value;
+    if (!val) return;
+    currentMeds.push(val);
+    document.getElementById('rx-quick-med').value = '';
+    renderMeds();
+  }
+
+  function addCustomMed() {
+    const val = document.getElementById('rx-custom-med').value.trim();
+    if (!val) return;
+    currentMeds.push(val);
+    document.getElementById('rx-custom-med').value = '';
+    renderMeds();
+  }
+
+  function removeMed(idx) {
+    currentMeds.splice(idx, 1);
+    renderMeds();
+  }
+
+  function renderMeds() {
+    const box = document.getElementById('rx-med-items');
+    box.innerHTML = currentMeds.map((m, i) =>
+      `<div class="med-row"><span>${i+1}. ${m}</span><button class="btn btn-danger btn-sm" onclick="removeMed(${i})">✕</button></div>`
+    ).join('');
+    updateRxPreview();
+  }
+
+  function updateRxPreview() {
+    const pid = document.getElementById('rx-patient').value;
+    const p = db.patients.find(x => x.id === pid);
+    const infoBox = document.getElementById('rx-patient-info');
+    if (p) {
+      infoBox.innerHTML = `<strong>ID:</strong> ${p.id} | <strong>Name:</strong> ${p.name} (${p.age}) | <strong>Mob:</strong> ${p.phone}<br/>
+        <strong>Date:</strong> ${p.date} | <strong>Prakriti:</strong> ${p.prakriti || 'N/A'} | <strong>Agni:</strong> ${p.agni || 'N/A'}<br/>
+        <strong>Diagnosis / Complaints:</strong> ${p.complaint}`;
+    }
+    document.getElementById('rx-print-meds').innerHTML = currentMeds.map(m => `<li>${m}</li>`).join('');
+    document.getElementById('rx-print-diet').innerText = document.getElementById('rx-diet').value;
+  }
+
+  function sendWhatsAppRx() {
+    const pid = document.getElementById('rx-patient').value;
+    const p = db.patients.find(x => x.id === pid);
+    if (!p) return;
+    const phone = p.phone.replace(/\D/g, '');
+    const fullPhone = phone.length === 10 ? '91' + phone : phone;
+    const msg = `*AYUSHMAN SURGICAL & PANCHKARMA CENTER*\nDr. Ravi Bhushan Parvat (BAMS, MS Ayurveda)\n\nPatient: *${p.name}* (${p.id})\nDiagnosis: ${p.complaint}\n\n*Aushadhi (Rx):*\n` +
+      currentMeds.map((m, i) => `${i+1}. ${m}`).join('\n') +
+      `\n\n*Pathya-Apathya:* ${document.getElementById('rx-diet').value}` +
+      (p.followup ? `\n*Next Follow-up:* ${p.followup}` : '');
+    window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function sendWhatsAppReminder(name, phone, proc, nextDate) {
+    const clean = phone.replace(/\D/g, '');
+    const fullPhone = clean.length === 10 ? '91' + clean : clean;
+    const msg = `Namaste *${name}*,\nAyushman Surgical & Panchkarma Center (Dr. Ravi Bhushan Parvat) se reminder: Aapka *${proc}* ka agla sitting/follow-up *${nextDate || 'jald'}* ko nirdharit hai. Sampark: 7654325618`;
+    window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function renderPatients() {
+    const q = (document.getElementById('search-box').value || '').toLowerCase();
+    const list = db.patients.filter(p =>
+      p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.phone.includes(q)
+    );
+    document.getElementById('patient-list').innerHTML = list.map(p => `
+      <div class="patient-item">
+        <h3>${p.name} <span class="tag">${p.id}</span> ${p.prakriti ? `<span class="tag tag-green">${p.prakriti}</span>` : ''}</h3>
+        <div class="patient-meta">${p.age} • 📞 ${p.phone} • ${p.date} • Fee: ₹${p.fee}</div>
+        <div style="font-size:13px; margin-top:4px;">${p.complaint}</div>
+      </div>
+    `).join('') || '<p style="font-size:13px;color:#6b7280;">No patients found.</p>';
+  }
+
+  function refreshAll() {
+    const totalOPDFee = db.patients.reduce((s, p) => s + (Number(p.fee) || 0), 0);
+    const totalThFee = db.therapies.reduce((s, t) => s + (Number(t.fee) || 0), 0);
+    document.getElementById('stat-patients').innerText = db.patients.length;
+    document.getElementById('stat-therapy').innerText = db.therapies.length;
+    document.getElementById('stat-revenue').innerText = '₹' + (totalOPDFee + totalThFee);
+
+    const opts = db.patients.map(p => `<option value="${p.id}">${p.id} - ${p.name} (${p.phone})</option>`).join('');
+    ['pk-patient', 'th-patient', 'rx-patient'].forEach(id => {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = opts;
+      if (prev && db.patients.some(p => p.id === prev)) sel.value = prev;
+    });
+
+    renderPatients();
+
+    document.getElementById('therapy-list').innerHTML = db.therapies.map(t => `
+      <div class="patient-item">
+        <h3>${t.patientName} <span class="tag">${t.sitting}</span></h3>
+        <div class="patient-meta"><strong>${t.type}</strong> • Charge: ₹${t.fee}</div>
+        <div class="patient-meta">Next Date: <strong>${t.nextDate || 'Not set'}</strong></div>
+        <div style="font-size:12px; margin:4px 0;">${t.notes || ''}</div>
+        <button class="btn btn-whatsapp btn-sm" onclick="sendWhatsAppReminder('${t.patientName}','${t.phone}','${t.type}','${t.nextDate}')">📲 WhatsApp Reminder</button>
+      </div>
+    `).join('');
+
+    renderMeds();
+  }
+
+  function exportCSV() {
+    const headers = ['ID','Name','Phone','Age','Date','Address','Complaint','Prakriti','Agni','Koshtha','Fee','Followup'];
+    const rows = db.patients.map(p => [p.id, p.name, p.phone, p.age, p.date, p.addr, p.complaint, p.prakriti, p.agni, p.koshtha, p.fee, p.followup]
+      .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Ayushman_Clinic_OPD_Report.csv';
+    a.click();
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Ayushman_Clinic_Backup.json';
+    a.click();
+  }
+
+  function clearAllData() {
+    if (confirm('Kya aap saara demo/purana data clear karna chahte hain?')) {
+      db = { patients: [], therapies: [] };
+      saveDB();
+    }
+  }
+
+  document.getElementById('p-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('rx-diet').addEventListener('input', updateRxPreview);
+  refreshAll();
+</script>
+</body>
+</html>
